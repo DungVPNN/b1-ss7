@@ -1,0 +1,61 @@
+# Phân tích bài toán dọn dẹp code đo hiệu năng
+
+## Vấn đề hiện tại
+
+Trong `TransactionService`, logic đo thời gian thực thi đang được viết thủ công bằng:
+
+- `System.currentTimeMillis()` ở đầu method
+- `System.currentTimeMillis()` ở cuối method
+- Log thời gian chạy ngay bên trong business logic
+
+Điều này gây ra hiện tượng lặp code (code duplication) và làm business logic bị trộn lẫn với technical logic (logging/performance monitoring).
+
+---
+
+## Vi phạm nguyên tắc thiết kế
+
+### 1. Vi phạm nguyên tắc Single Responsibility Principle (SRP)
+
+Một class chỉ nên có **một lý do để thay đổi**.
+
+Hiện tại `TransactionService` đang có 2 trách nhiệm:
+
+- Xử lý nghiệp vụ thanh toán
+- Đo và ghi log hiệu năng
+
+=> Nếu thay đổi cách logging hoặc đo hiệu năng thì phải sửa cả class nghiệp vụ.
+
+---
+
+### 2. Code Tangling (Đan xen logic)
+
+Business logic và logging logic bị trộn lẫn trong cùng phương thức.
+
+Điều này khiến:
+- Code khó đọc
+- Khó bảo trì
+- Khó mở rộng
+- Dễ copy-paste lỗi
+
+---
+
+### 3. Không tuân thủ nguyên tắc Separation of Concerns (SoC)
+
+Các concern khác nhau cần được tách biệt:
+
+- Business logic
+- Logging
+- Performance monitoring
+
+Hiện tại chúng đang bị gộp chung.
+
+---
+
+## Giải pháp
+
+Sử dụng Spring AOP với `@Aspect` và `@Around Advice` để:
+
+- Tách logic đo hiệu năng ra khỏi business logic
+- Tự động áp dụng cho toàn bộ package `service`
+- Giảm lặp code
+- Dễ bảo trì và mở rộng
